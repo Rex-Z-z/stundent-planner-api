@@ -24,7 +24,6 @@ class StoreScheduleRequest extends FormRequest
     {
         return [
             'schedule_type_id' => ['required', 'exists:schedule_types,id'],
-            'subject_id' => ['nullable', 'exists:subjects,id'],
             'title' => ['required', 'string', 'max:255'],
             'schedule_date' => ['nullable', 'date'],
             'start_date' => ['nullable', 'date'],
@@ -32,6 +31,8 @@ class StoreScheduleRequest extends FormRequest
             'start_time' => ['required', 'date_format:H:i'],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
             'repeat_weekly' => ['boolean'],
+            'repeat_days' => ['nullable', 'array'],
+            'repeat_days.*' => ['in:mon,tue,wed,thu,fri,sat,sun'],
             'reminder_enabled' => ['boolean'],
             'is_completed' => ['boolean'],
             'note' => ['nullable', 'string'],

@@ -62,7 +62,7 @@ class ReminderService
         }
 
         if ($settings->schedule_reminder_enabled) {
-            $schedules = Schedule::with(['scheduleType', 'subject'])
+            $schedules = Schedule::with('scheduleType')
                 ->where('reminder_enabled', true)
                 ->where('is_completed', false)
                 ->get();
@@ -82,13 +82,15 @@ class ReminderService
                         'id' => $schedule->id,
                         'title' => $schedule->title,
                         'schedule_type' => $schedule->scheduleType?->name,
-                        'subject' => $schedule->subject?->name,
                         'starts_at' => $nextStart->toIso8601String(),
                         'notify_at' => $notifyAt->toIso8601String(),
                         'repeat_weekly' => $schedule->repeat_weekly,
+                        'repeat_days' => $schedule->repeat_days,
                     ];
                 }
             }
+
+            usort($scheduleReminders, fn ($a, $b) => strcmp($a['starts_at'], $b['starts_at']));
         }
 
         return [
@@ -113,25 +115,31 @@ class ReminderService
             return $occurrence->isFuture() ? $occurrence : null;
         }
 
-        $baseDate = $schedule->start_date ?? $schedule->schedule_date;
-        if (!$baseDate) {
-            return null;
+        $days = $schedule->repeat_days;
+        if (empty($days)) {
+            $baseDate = $schedule->start_date ?? $schedule->schedule_date ?? $now;
+            $days = [strtolower($baseDate->format('D'))];
         }
 
-        $candidate = Carbon::parse($now->format('Y-m-d') . ' ' . $schedule->start_time);
+        for ($i = 0; $i <= 7; $i++) {
+            $candidate = Carbon::parse($now->copy()->addDays($i)->format('Y-m-d') . ' ' . $schedule->start_time);
+            $dayCode = strtolower($candidate->format('D'));
 
-        while ($candidate->dayOfWeek !== $baseDate->dayOfWeek || $candidate->isPast()) {
-            $candidate->addDay();
+            if (!in_array($dayCode, $days, true) || !$candidate->isFuture()) {
+                continue;
+            }
+
+            if ($schedule->start_date && $candidate->lt($schedule->start_date->copy()->startOfDay())) {
+                continue;
+            }
+
+            if ($schedule->end_date && $candidate->gt($schedule->end_date->copy()->endOfDay())) {
+                return null;
+            }
+
+            return $candidate;
         }
 
-        if ($schedule->start_date && $candidate->lt($schedule->start_date->copy()->startOfDay())) {
-            $candidate = Carbon::parse($schedule->start_date->format('Y-m-d') . ' ' . $schedule->start_time);
-        }
-
-        if ($schedule->end_date && $candidate->gt($schedule->end_date->copy()->endOfDay())) {
-            return null;
-        }
-
-        return $candidate;
+        return null;
     }
 }

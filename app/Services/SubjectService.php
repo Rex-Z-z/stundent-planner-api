@@ -8,14 +8,14 @@ class SubjectService
 {
     public function list()
     {
-        return Subject::withCount(['tasks', 'schedules'])
+        return Subject::withCount('tasks')
             ->orderBy('name')
             ->get();
     }
 
     public function find(int $id): Subject
     {
-        return Subject::withCount(['tasks', 'schedules'])->findOrFail($id);
+        return Subject::withCount('tasks')->findOrFail($id);
     }
 
     public function create(array $data): Subject

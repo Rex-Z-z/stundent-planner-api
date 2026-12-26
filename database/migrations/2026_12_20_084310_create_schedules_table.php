@@ -14,7 +14,6 @@ return new class extends Migration
         Schema::create('schedules', function (Blueprint $table) {
             $table->id();
             $table->foreignId('schedule_type_id')->constrained()->restrictOnDelete();
-            $table->foreignId('subject_id')->nullable()->constrained()->nullOnDelete();
             $table->string('title');
             $table->date('schedule_date')->nullable();
             $table->date('start_date')->nullable();
@@ -22,6 +21,7 @@ return new class extends Migration
             $table->time('start_time');
             $table->time('end_time');
             $table->boolean('repeat_weekly')->default(false);
+            $table->json('repeat_days')->nullable();
             $table->boolean('reminder_enabled')->default(true);
             $table->boolean('is_completed')->default(false);
             $table->text('note')->nullable();

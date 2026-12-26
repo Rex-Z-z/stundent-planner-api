@@ -12,9 +12,4 @@ class Subject extends Model
     {
         return $this->hasMany(Task::class);
     }
-
-    public function schedules()
-    {
-        return $this->hasMany(Schedule::class);
-    }
 }

@@ -118,7 +118,6 @@ class DatabaseSeeder extends Seeder
         $schedules = [
             [
                 'schedule_type_id' => $lecture->id,
-                'subject_id' => $mobileDev->id,
                 'title' => 'Flutter & REST API Lecture',
                 'schedule_date' => Carbon::now()->addDay()->toDateString(),
                 'start_date' => Carbon::now()->startOfMonth()->toDateString(),
@@ -132,7 +131,6 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'schedule_type_id' => $study->id,
-                'subject_id' => $ai->id,
                 'title' => 'AI Dataset Review Session',
                 'schedule_date' => Carbon::now()->toDateString(),
                 'start_date' => null,
@@ -146,7 +144,6 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'schedule_type_id' => $quiz->id,
-                'subject_id' => $db->id,
                 'title' => 'SQL Joins & Indexing Quiz',
                 'schedule_date' => Carbon::now()->addDays(3)->toDateString(),
                 'start_date' => null,
@@ -160,7 +157,6 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'schedule_type_id' => $study->id,
-                'subject_id' => $se->id,
                 'title' => 'Weekly Group Project Sync',
                 'schedule_date' => Carbon::now()->addDays(2)->toDateString(),
                 'start_date' => Carbon::now()->toDateString(),

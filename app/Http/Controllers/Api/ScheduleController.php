@@ -14,7 +14,7 @@ class ScheduleController extends Controller
     public function index(Request $request)
     {
         $schedules = $this->service->list(
-            $request->only(['schedule_type_id', 'subject_id', 'date', 'repeat_weekly'])
+            $request->only(['schedule_type_id', 'date', 'repeat_weekly'])
         );
 
         return $this->success($schedules, 'Schedules retrieved.');
