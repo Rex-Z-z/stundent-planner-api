@@ -12,7 +12,7 @@ class StoreScheduleTypeRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -22,19 +22,11 @@ class StoreScheduleTypeRequest extends FormRequest
      */
     public function rules(): array
     {
+        $typeId = $this->route('schedule_type');
+
         return [
-            'schedule_type_id' => ['required', 'exists:schedule_types,id'],
-            'subject_id' => ['nullable', 'exists:subjects,id'],
-            'title' => ['required', 'string', 'max:255'],
-            'schedule_date' => ['nullable', 'date'],
-            'start_date' => ['nullable', 'date'],
-            'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
-            'start_time' => ['required', 'date_format:H:i'],
-            'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
-            'repeat_weekly' => ['boolean'],
-            'reminder_enabled' => ['boolean'],
-            'is_completed' => ['boolean'],
-            'note' => ['nullable', 'string'],
+            'name' => ['required', 'string', 'max:100', 'unique:schedule_types,name,' . $typeId],
+            'color_hex' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
         ];
     }
 }
